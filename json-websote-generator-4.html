@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodTracker Professional Exporter</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #ffffff;
+            --text-muted: #888888;
+            --border: #333333;
+            --primary: #3b82f6;
+            --danger: #ff4444;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 60px 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 50px;
+            flex: 1;
+        }
+
+        .form-side, .list-side {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        h1, h2 {
+            color: var(--text);
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .section-header {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 40px 0 20px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-header::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            margin-left: 15px;
+        }
+
+        .input-group { margin-bottom: 30px; }
+
+        label.field-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            box-sizing: border-box;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+
+        .row { display: flex; gap: 20px; }
+
+        /* Neater Checkbox Alignment */
+        .checkbox-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 5px 0;
+        }
+
+        .checkbox-item {
+            display: grid;
+            grid-template-columns: 20px 1fr;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* Neater File Input Styling */
+        .file-input-wrapper {
+            width: 100%;
+            background: #000000;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .file-input-wrapper:hover { border-color: var(--primary); }
+
+        input[type="file"] {
+            font-size: 12px;
+            color: var(--text-muted);
+            border: none;
+            background: transparent;
+            padding: 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-add { background: var(--text); color: #000; margin-top: 10px; }
+        .btn-add:hover { background: #e0e0e0; transform: translateY(-1px); }
+
+        .btn-export { background: var(--primary); color: white; margin-top: 20px; }
+        .btn-export:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+        .btn-export:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .queue-item {
+            font-size: 13px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-del {
+            width: auto;
+            padding: 6px 12px;
+            background: #2a1111;
+            color: var(--danger);
+            border-radius: 6px;
+            font-size: 10px;
+        }
+
+        .notarised-footer {
+            margin-top: 60px;
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .notarised-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: #111;
+        }
+
+        .shield-icon { color: var(--success); font-size: 12px; }
+
+        .error-msg { color: var(--danger); font-size: 11px; margin-top: 8px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="form-side">
+        <h1>Foodstuffs Metadata</h1>
+
+        <div class="input-group">
+            <label class="field-label">Fodstuff Information</label>
+            <div class="row">
+                <input type="text" id="name" placeholder="Product Name">
+                <input type="text" id="brand" placeholder="Brand">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="input-group" style="flex:1">
+                <label class="field-label">Weight (g)</label>
+                <input type="number" id="weight" placeholder="0-9999" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+            <div class="input-group" style="flex:1">
+                <label class="field-label">Barcode (12-digits)</label>
+                <input type="text" id="barcode" placeholder="UPC" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="field-label">Pricing</label>
+            <div class="row">
+                <input type="number" id="regPrice" placeholder="Regular" step="0.01" oninput="validate()">
+                <input type="number" id="specPrice" placeholder="Special" step="0.01" oninput="validate()">
+            </div>
+            <div id="priceError" class="error-msg">Validation Error: Special price exceeds regular price.</div>
+        </div>
+
+        <div class="input-group">
+            <label class="field-label">Review Notes</label>
+            <textarea id="review" rows="3" placeholder="It all started..."></textarea>
+        </div>
+
+        <div class="section-header">Other</div>
+        <div class="checkbox-container">
+            <label class="checkbox-item">
+                <input type="checkbox" id="enjoy"> <span>Awful ?</span>
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="health"> <span>Dicky tummy ?</span>
+            </label>
+        </div>
+
+        <div class="section-header">Photos</div>
+        <div class="input-group">
+            <div class="file-input-wrapper">
+                <input type="file" id="photos" multiple accept="image/jpeg,image/png">
+            </div>
+        </div>
+
+        <button class="btn-add" id="addBtn" onclick="addToQueue()">Add for export</button>
+    </div>
+
+    <div class="list-side">
+        <h2>Export Foodstuffs</h2>
+        <div id="queueList">
+            <p style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 40px 0;">Fuck all.</p>
+        </div>
+        <button class="btn-export" id="exportBtn" onclick="generateZip()" disabled>Download .zip Backup (0)</button>
+    </div>
+</div>
+
+<div class="notarised-footer">
+    <div class="notarised-badge">
+        <span class="shield-icon">✓</span> NOTARISED FOR FOODTRACKER iOS 1.0
+    </div>
+</div>
+
+<script>
+    let queue = [];
+    let allPhotos = [];
+
+    const uuid = () => crypto.randomUUID().toUpperCase();
+    const cleanISO = () => new Date().toISOString().split('.')[0] + "Z";
+
+    function validate() {
+        const reg = parseFloat(document.getElementById('regPrice').value);
+        const spec = parseFloat(document.getElementById('specPrice').value);
+        const isValid = isNaN(reg) || isNaN(spec) || spec <= reg;
+        document.getElementById('priceError').style.display = isValid ? 'none' : 'block';
+        document.getElementById('addBtn').disabled = !isValid;
+    }
+
+    async function addToQueue() {
+        const timestamp = cleanISO();
+        const photoFiles = document.getElementById('photos').files;
+        const photoDTOs = [];
+
+        for (let file of photoFiles) {
+            const ext = file.type.split('/')[1] || 'jpg';
+            const filename = `${uuid()}.${ext}`;
+            photoDTOs.push({ id: uuid(), date: timestamp, filename: filename });
+            allPhotos.push({ name: filename, content: new Uint8Array(await file.arrayBuffer()) });
+        }
+
+        const regVal = parseFloat(document.getElementById('regPrice').value);
+        const entry = {
+            id: uuid(),
+            name: document.getElementById('name').value || "Unnamed Item",
+            brand: document.getElementById('brand').value || "Generic",
+            weight: parseFloat(document.getElementById('weight').value) || 0,
+            barcode: document.getElementById('barcode').value || "",
+            date: timestamp,
+            prices: isNaN(regVal) ? [] : [{
+                id: uuid(),
+                regularPrice: regVal,
+                specialPrice: parseFloat(document.getElementById('specPrice').value) || null,
+                date: timestamp
+            }],
+            photos: photoDTOs,
+            reviews: document.getElementById('review').value ? [{ id: uuid(), text: document.getElementById('review').value, date: timestamp }] : [],
+            enjoy: document.getElementById('enjoy').checked,
+            health: document.getElementById('health').checked
+        };
+
+        queue.push(entry);
+        updateUI();
+        clearForm();
+    }
+
+    function updateUI() {
+        const list = document.getElementById('queueList');
+        if(queue.length === 0) {
+            list.innerHTML = `<p style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 40px 0;">Manifest is currently empty.</p>`;
+        } else {
+            list.innerHTML = queue.map((item, index) => `
+                <div class="queue-item">
+                    <span><b>${item.name}</b><br><span style="color:var(--text-muted); font-size:11px;">${item.brand}</span></span>
+                    <button class="btn-del" onclick="removeItem(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+        const btn = document.getElementById('exportBtn');
+        btn.disabled = queue.length === 0;
+        btn.innerText = `Download .zip Backup (${queue.length})`;
+    }
+
+    function removeItem(index) {
+        queue.splice(index, 1);
+        updateUI();
+    }
+
+    function clearForm() {
+        ['name', 'brand', 'weight', 'barcode', 'regPrice', 'specPrice', 'review', 'photos'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('enjoy').checked = false;
+        document.getElementById('health').checked = false;
+    }
+
+    async function generateZip() {
+        const filesToZip = [...allPhotos];
+        filesToZip.push({ name: "Foodstuffs.json", content: new TextEncoder().encode(JSON.stringify(queue, null, 2)) });
+        const zipBlob = createSimpleZip(filesToZip, "FoodstuffsBackup/");
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(zipBlob);
+        link.download = "FoodstuffsBackup.zip";
+        link.click();
+    }
+
+    function createSimpleZip(files, prefix) {
+        let offset = 0;
+        const centralDirectory = [];
+        const parts = [];
+        files.forEach(file => {
+            const name = prefix + file.name;
+            const nameBuf = new TextEncoder().encode(name);
+            const crc = crc32(file.content);
+            const size = file.content.length;
+            const lfh = new Uint8Array(30 + nameBuf.length);
+            const view = new DataView(lfh.buffer);
+            view.setUint32(0, 0x04034b50, true);
+            view.setUint32(14, crc, true);
+            view.setUint32(18, size, true);
+            view.setUint32(22, size, true);
+            view.setUint16(26, nameBuf.length, true);
+            lfh.set(nameBuf, 30);
+            parts.push(lfh, file.content);
+            const cdh = new Uint8Array(46 + nameBuf.length);
+            const cView = new DataView(cdh.buffer);
+            cView.setUint32(0, 0x02014b50, true);
+            cView.setUint32(16, crc, true);
+            cView.setUint32(20, size, true);
+            cView.setUint32(24, size, true);
+            cView.setUint16(28, nameBuf.length, true);
+            cView.setUint32(42, offset, true);
+            cdh.set(nameBuf, 46);
+            centralDirectory.push(cdh);
+            offset += lfh.length + size;
+        });
+        const cdStart = offset;
+        const cdSize = centralDirectory.reduce((acc, p) => acc + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const eView = new DataView(eocd.buffer);
+        eView.setUint32(0, 0x06054b50, true);
+        eView.setUint16(8, files.length, true);
+        eView.setUint16(10, files.length, true);
+        eView.setUint32(12, cdSize, true);
+        eView.setUint32(16, cdStart, true);
+        return new Blob([...parts, ...centralDirectory, eocd], { type: "application/zip" });
+    }
+
+    function crc32(data) {
+        let table = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+            let c = i;
+            for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            table[i] = c;
+        }
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < data.length; i++) crc = (crc >>> 8) ^ table[(crc ^ data[i]) & 0xFF];
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+</script>
+</body>
+</html>
